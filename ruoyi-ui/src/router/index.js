@@ -161,7 +161,15 @@ export const dynamicRoutes = [
         meta: { title: '修改生成配置', activeMenu: '/tool/gen' }
       }
     ]
-  }
+  },
+  {
+    path: "/stress-trend",
+    component: () => import("@/views/stress_survey/survey/trend.vue"),
+    name: "StressTrend",
+    meta: { title: "压力变化趋势", icon: "trend" }
+  },
+
+
 ]
 
 // 防止连续点击多次路由报错

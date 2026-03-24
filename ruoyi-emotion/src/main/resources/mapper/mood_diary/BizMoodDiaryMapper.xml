@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.emotion.mapper.BizMoodDiaryMapper">
+
+    <resultMap type="BizMoodDiary" id="BizMoodDiaryResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="title"    column="title"    />
+        <result property="content"    column="content"    />
+        <result property="emoji"    column="emoji"    />
+        <result property="isDraft"    column="is_draft"    />
+        <result property="isPrivate"    column="is_private"    />
+        <result property="moodColor"    column="mood_color"    />
+        <result property="images"    column="images"    />
+        <result property="tags"    column="tags"    />
+        <result property="sentiment"    column="sentiment"    />
+        <result property="score"    column="score"    />
+        <result property="keywords"    column="keywords"    />
+        <result property="aiReply"    column="ai_reply"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBizMoodDiaryVo">
+        select id, user_id, title, content, emoji, is_draft, is_private, mood_color, images, tags, sentiment, score, keywords, ai_reply, create_time, update_time from biz_mood_diary
+    </sql>
+
+    <select id="selectBizMoodDiaryList" parameterType="BizMoodDiary" resultMap="BizMoodDiaryResult">
+        <include refid="selectBizMoodDiaryVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="title != null and title != ''"> and title LIKE CONCAT('%', #{title}, '%')</if>
+            <if test="content != null and content != ''"> and content LIKE CONCAT('%', #{content}, '%')</if>
+            <if test="emoji != null  and emoji != ''"> and emoji = #{emoji}</if>
+            <if test="isDraft != null "> and is_draft = #{isDraft}</if>
+            <if test="isPrivate != null "> and is_private = #{isPrivate}</if>
+            <if test="moodColor != null  and moodColor != ''"> and mood_color = #{moodColor}</if>
+            <if test="images != null  and images != ''"> and images = #{images}</if>
+            <if test="tags != null  and tags != ''"> and tags = #{tags}</if>
+            <if test="tagId != null"> and FIND_IN_SET(#{tagId}, tags)</if>
+            <if test="sentiment != null  and sentiment != ''"> and sentiment = #{sentiment}</if>
+            <if test="score != null "> and score = #{score}</if>
+            <if test="keywords != null  and keywords != ''"> and keywords = #{keywords}</if>
+            <if test="aiReply != null  and aiReply != ''"> and ai_reply = #{aiReply}</if>
+
+        </where>
+        ORDER BY update_time DESC
+    </select>
+
+    <select id="selectBizMoodDiaryById" parameterType="Long" resultMap="BizMoodDiaryResult">
+        <include refid="selectBizMoodDiaryVo"/>
+        where id = #{id}
+    </select>
+    <select id="countTags" resultType="com.ruoyi.emotion.domain.TagCount">
+        SELECT
+            t.tag_name AS tagName,
+            COUNT(*) AS count
+        FROM biz_mood_diary d
+            JOIN tag t
+        ON JSON_UNQUOTE(d.tags) = CAST(t.tag_id AS CHAR)
+        GROUP BY t.tag_name
+    </select>
+
+
+
+
+
+    <insert id="insertBizMoodDiary" parameterType="BizMoodDiary" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_mood_diary
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null">content,</if>
+            <if test="emoji != null">emoji,</if>
+            <if test="isDraft != null">is_draft,</if>
+            <if test="isPrivate != null">is_private,</if>
+            <if test="moodColor != null">mood_color,</if>
+            <if test="images != null">images,</if>
+            <if test="tags != null">tags,</if>
+            <if test="sentiment != null">sentiment,</if>
+            <if test="score != null">score,</if>
+            <if test="keywords != null">keywords,</if>
+            <if test="aiReply != null">ai_reply,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="emoji != null">#{emoji},</if>
+            <if test="isDraft != null">#{isDraft},</if>
+            <if test="isPrivate != null">#{isPrivate},</if>
+            <if test="moodColor != null">#{moodColor},</if>
+            <if test="images != null">#{images},</if>
+            <if test="tags != null">#{tags},</if>
+            <if test="sentiment != null">#{sentiment},</if>
+            <if test="score != null">#{score},</if>
+            <if test="keywords != null">#{keywords},</if>
+            <if test="aiReply != null">#{aiReply},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizMoodDiary" parameterType="BizMoodDiary">
+        update biz_mood_diary
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="emoji != null">emoji = #{emoji},</if>
+            <if test="isDraft != null">is_draft = #{isDraft},</if>
+            <if test="isPrivate != null">is_private = #{isPrivate},</if>
+            <if test="moodColor != null">mood_color = #{moodColor},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="tags != null">tags = #{tags},</if>
+            <if test="sentiment != null">sentiment = #{sentiment},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="keywords != null">keywords = #{keywords},</if>
+            <if test="aiReply != null">ai_reply = #{aiReply},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+    <delete id="deleteBizMoodDiaryById" parameterType="Long">
+        delete from biz_mood_diary where id = #{id}
+    </delete>
+
+    <delete id="deleteBizMoodDiaryByIds" parameterType="String">
+        delete from biz_mood_diary where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <!-- 情绪趋势 -->
+    <!-- 今天 -->
+    <select id="selectTrendByDay" resultType="com.ruoyi.emotion.domain.MoodTrend">
+        SELECT DATE_FORMAT(update_time,'%H:%i') AS time,
+           AVG(score) AS score
+        FROM biz_mood_diary
+        WHERE (#{userId} IS NULL OR user_id = #{userId})
+          AND DATE(update_time) = CURDATE()
+        GROUP BY time
+        ORDER BY time
+    </select>
+
+    <!-- 近几天 -->
+    <select id="selectTrendByWeek" resultType="com.ruoyi.emotion.domain.MoodTrend">
+        SELECT DATE(update_time) AS time,
+            AVG(score) AS score
+        FROM biz_mood_diary
+        WHERE (#{userId} IS NULL OR user_id = #{userId})
+          AND update_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY time
+        ORDER BY time
+    </select>
+
+    <!-- 近几月 -->
+    <select id="selectTrendByYear" resultType="com.ruoyi.emotion.domain.MoodTrend">
+        SELECT DATE_FORMAT(update_time,'%Y-%m') AS time,
+           AVG(score) AS score
+        FROM biz_mood_diary
+        WHERE (#{userId} IS NULL OR user_id = #{userId})
+          AND update_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
+        GROUP BY DATE_FORMAT(update_time,'%Y-%m')
+        ORDER BY DATE_FORMAT(update_time,'%Y-%m')
+    </select>
+
+
+    <!-- 情绪占比 -->
+    <select id="selectMoodDistribution" resultType="com.ruoyi.emotion.domain.MoodDistribution">
+        SELECT sentiment, COUNT(*) AS count
+        FROM biz_mood_diary
+        <where>
+            <if test="userId != null"> AND user_id = #{userId} </if>
+        </where>
+        GROUP BY sentiment
+    </select>
+
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*) FROM biz_mood_diary
+        WHERE user_id = #{userId} AND DATE(create_time) = CURDATE()
+    </select>
+
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM biz_mood_diary WHERE user_id = #{userId}
+    </select>
+
+
+    <select id="findLatestSentiment" resultType="string">
+        SELECT sentiment FROM biz_mood_diary
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+            LIMIT 1
+    </select>
+    <select id="selectMoodCalendarByMonth"
+            resultType="com.ruoyi.emotion.domain.MoodCalendarVO">
+
+        SELECT
+            DATE(create_time) AS day,
+            AVG(score) AS score
+        FROM biz_mood_diary
+        WHERE user_id = #{userId}
+          AND YEAR(create_time) = #{year}
+          AND MONTH(create_time) = #{month}
+        GROUP BY DATE(create_time)
+        ORDER BY day
+
+    </select>
+
+</mapper>

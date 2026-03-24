@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.emotion.mapper.BizStressSurveyMapper">
+    
+    <resultMap type="BizStressSurvey" id="BizStressSurveyResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="scoreTotal"    column="score_total"    />
+        <result property="answers"    column="answers"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectBizStressSurveyVo">
+        select id, user_id, score_total, answers, create_time from biz_stress_survey
+    </sql>
+
+    <select id="selectBizStressSurveyList" parameterType="BizStressSurvey" resultMap="BizStressSurveyResult">
+        <include refid="selectBizStressSurveyVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="scoreTotal != null "> and score_total = #{scoreTotal}</if>
+            <if test="answers != null  and answers != ''"> and answers = #{answers}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizStressSurveyById" parameterType="Long" resultMap="BizStressSurveyResult">
+        <include refid="selectBizStressSurveyVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBizStressSurvey" parameterType="BizStressSurvey" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_stress_survey
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="scoreTotal != null">score_total,</if>
+            <if test="answers != null and answers != ''">answers,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="scoreTotal != null">#{scoreTotal},</if>
+            <if test="answers != null and answers != ''">#{answers},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizStressSurvey" parameterType="BizStressSurvey">
+        update biz_stress_survey
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="scoreTotal != null">score_total = #{scoreTotal},</if>
+            <if test="answers != null and answers != ''">answers = #{answers},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBizStressSurveyById" parameterType="Long">
+        delete from biz_stress_survey where id = #{id}
+    </delete>
+
+    <delete id="deleteBizStressSurveyByIds" parameterType="String">
+        delete from biz_stress_survey where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="selectTrendByDay" resultType="com.ruoyi.emotion.domain.StressTrend">
+        SELECT DATE_FORMAT(create_time,'%H:%i') AS time,
+           AVG(score_total) AS score
+        FROM biz_stress_survey
+        WHERE (#{userId} IS NULL OR user_id = #{userId})
+          AND DATE(create_time) = CURDATE()
+        GROUP BY time
+        ORDER BY time
+    </select>
+    <select id="selectTrendByWeek" resultType="com.ruoyi.emotion.domain.StressTrend">
+        SELECT DATE(create_time) AS time,
+            AVG(score_total) AS score
+        FROM biz_stress_survey
+        WHERE (#{userId} IS NULL OR user_id = #{userId})
+          AND create_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY time
+        ORDER BY time
+    </select>
+    <select id="selectTrendByYear" resultType="com.ruoyi.emotion.domain.StressTrend">
+        SELECT DATE_FORMAT(create_time,'%Y-%m') AS time,
+           AVG(score_total) AS score
+        FROM biz_stress_survey
+        WHERE (#{userId} IS NULL OR user_id = #{userId})
+          AND create_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
+        GROUP BY DATE_FORMAT(create_time,'%Y-%m')
+        ORDER BY DATE_FORMAT(create_time,'%Y-%m')
+    </select>
+
+
+</mapper>

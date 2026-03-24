@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.emotion.mapper.ChatMemoryMapper">
+    
+    <resultMap type="ChatMemory" id="ChatMemoryResult">
+        <result property="memoryId"    column="memory_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="persona"    column="persona"    />
+        <result property="memoryType"    column="memory_type"    />
+        <result property="content"    column="content"    />
+        <result property="importance"    column="importance"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectChatMemoryVo">
+        select memory_id, user_id, persona, memory_type, content, importance, status, remark, create_time from chat_memory
+    </sql>
+
+    <select id="selectChatMemoryList" parameterType="ChatMemory" resultMap="ChatMemoryResult">
+        <include refid="selectChatMemoryVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="persona != null  and persona != ''"> and persona = #{persona}</if>
+            <if test="memoryType != null  and memoryType != ''"> and memory_type = #{memoryType}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="importance != null "> and importance = #{importance}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectChatMemoryByMemoryId" parameterType="Long" resultMap="ChatMemoryResult">
+        <include refid="selectChatMemoryVo"/>
+        where memory_id = #{memoryId}
+    </select>
+
+    <insert id="insertChatMemory" parameterType="ChatMemory" useGeneratedKeys="true" keyProperty="memoryId">
+        insert into chat_memory
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="persona != null">persona,</if>
+            <if test="memoryType != null and memoryType != ''">memory_type,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="importance != null">importance,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="persona != null">#{persona},</if>
+            <if test="memoryType != null and memoryType != ''">#{memoryType},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="importance != null">#{importance},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateChatMemory" parameterType="ChatMemory">
+        update chat_memory
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="persona != null">persona = #{persona},</if>
+            <if test="memoryType != null and memoryType != ''">memory_type = #{memoryType},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="importance != null">importance = #{importance},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where memory_id = #{memoryId}
+    </update>
+
+    <delete id="deleteChatMemoryByMemoryId" parameterType="Long">
+        delete from chat_memory where memory_id = #{memoryId}
+    </delete>
+
+    <delete id="deleteChatMemoryByMemoryIds" parameterType="String">
+        delete from chat_memory where memory_id in 
+        <foreach item="memoryId" collection="array" open="(" separator="," close=")">
+            #{memoryId}
+        </foreach>
+    </delete>
+    <select id="getChatMemory" resultMap="ChatMemoryResult">
+        <include refid="selectChatMemoryVo"/>
+        <where>
+            user_id = #{userId}
+            and persona = #{persona}
+            and status = '0'
+        </where>
+        order by importance desc, create_time desc
+        limit 5
+    </select>
+    <select id="selectChatHistory" resultMap="ChatMemoryResult">
+        SELECT
+            memory_id,
+            user_id,
+            persona,
+            memory_type,
+            content,
+            importance,
+            status,
+            remark,
+            create_time
+        FROM chat_memory
+        WHERE user_id = #{userId}
+          AND persona = #{persona}
+          AND status = '0'
+          AND memory_type IN ('user','assistant')
+        ORDER BY memory_id DESC
+    </select>
+    <select id="selectChatHistory_COUNT" resultType="int">
+        SELECT COUNT(0)
+        FROM chat_memory
+        WHERE user_id = #{userId}
+          AND persona = #{persona}
+          AND status = '0'
+          AND memory_type IN ('user','assistant')
+    </select>
+
+
+
+
+</mapper>

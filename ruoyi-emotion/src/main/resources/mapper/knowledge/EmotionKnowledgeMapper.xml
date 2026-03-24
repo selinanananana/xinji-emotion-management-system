@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.emotion.mapper.EmotionKnowledgeMapper">
+    
+    <resultMap type="EmotionKnowledge" id="EmotionKnowledgeResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="category"    column="category"    />
+        <result property="content"    column="content"    />
+        <result property="icon"    column="icon"    />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectEmotionKnowledgeVo">
+        select id, title, category, content, icon, sort_order, status, create_time from emotion_knowledge
+    </sql>
+
+    <select id="selectEmotionKnowledgeList" parameterType="EmotionKnowledge" resultMap="EmotionKnowledgeResult">
+        <include refid="selectEmotionKnowledgeVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="category != null  and category != ''"> and category = #{category}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="icon != null  and icon != ''"> and icon = #{icon}</if>
+            <if test="sortOrder != null "> and sort_order = #{sortOrder}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectEmotionKnowledgeById" parameterType="Long" resultMap="EmotionKnowledgeResult">
+        <include refid="selectEmotionKnowledgeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertEmotionKnowledge" parameterType="EmotionKnowledge" useGeneratedKeys="true" keyProperty="id">
+        insert into emotion_knowledge
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="icon != null">icon,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEmotionKnowledge" parameterType="EmotionKnowledge">
+        update emotion_knowledge
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteEmotionKnowledgeById" parameterType="Long">
+        delete from emotion_knowledge where id = #{id}
+    </delete>
+
+    <delete id="deleteEmotionKnowledgeByIds" parameterType="String">
+        delete from emotion_knowledge where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
